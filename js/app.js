@@ -7,6 +7,9 @@ const app = document.getElementById("app");
 // Entwurf für ein neues Spiel (nur im Speicher, bis gestartet wird)
 let draft = null;
 
+// Brücke zur Android-App (android/), im Browser nicht vorhanden
+const nativeApp = window.SpielzettelApp;
+
 // ---------- Hilfsfunktionen ----------
 
 const esc = (s) =>
@@ -56,6 +59,13 @@ function updateFinished(game) {
   game.finished = game.rounds.length > 0 && def.isFinished(totals(game), game);
 }
 
+// Neues Spiel vorbereiten und als Lieblingsspiel merken
+function startDraft(def) {
+  draft = { type: def.id, players: [], settings: defaultSettings(def) };
+  state.preferredGame = def.id;
+  persist();
+}
+
 // ---------- Ansichten ----------
 
 function header(title, back) {
@@ -91,21 +101,33 @@ function viewHome() {
       </a>`;
   };
 
+  const preferred = getGame(state.preferredGame);
+  const showPrivacy = !!nativeApp?.privacyOptionsRequired();
+
   app.innerHTML = `
-    ${header("Spielstand")}
+    ${header(nativeApp ? "Spielzettel" : "Spielstand")}
     <main>
-      <button class="btn primary big" id="new">+ Neues Spiel</button>
+      <button class="btn primary big" id="new">+ Neues Spiel${preferred ? `: ${esc(preferred.name)}` : ""}</button>
+      ${preferred ? `<button class="btn" id="other">Anderes Spiel</button>` : ""}
       ${running.length ? `<h2>Laufende Spiele</h2>${running.map(card).join("")}` : ""}
       ${done.length ? `<h2>Beendete Spiele</h2>${done.map(card).join("")}` : ""}
       ${!state.games.length ? `<p class="empty">Noch keine Spiele. Leg los!</p>` : ""}
+      ${showPrivacy ? `<button class="link-btn muted small" id="privacy">Werbe-Einstellungen</button>` : ""}
     </main>`;
 
-  app.querySelector("#new").onclick = () => go("#/new");
+  app.querySelector("#new").onclick = () => {
+    if (!preferred) return go("#/new");
+    startDraft(preferred);
+    go("#/setup");
+  };
+  if (preferred) app.querySelector("#other").onclick = () => go("#/new");
+  if (showPrivacy) app.querySelector("#privacy").onclick = () => nativeApp.showPrivacyOptions();
 }
 
-function viewSelect() {
+// first: allererster Start ohne bekanntes Spiel, dann gibt es kein Zurück
+function viewSelect(first = false) {
   app.innerHTML = `
-    ${header("Spiel auswählen", "#/")}
+    ${header(first ? "Was spielt ihr?" : "Spiel auswählen", first ? "" : "#/")}
     <main>
       ${Object.values(GAMES)
         .map(
@@ -124,8 +146,7 @@ function viewSelect() {
 
   app.querySelectorAll(".select-card").forEach((b) => {
     b.onclick = () => {
-      const def = getGame(b.dataset.id);
-      draft = { type: def.id, players: [], settings: defaultSettings(def) };
+      startDraft(getGame(b.dataset.id));
       go("#/setup");
     };
   });
@@ -537,12 +558,36 @@ function route() {
   if (parts[0] === "setup") return viewSetup();
   if (parts[0] === "game" && parts[1] && parts[2] === "round") return viewRound(parts[1], parts[3] ?? "new");
   if (parts[0] === "game" && parts[1]) return viewGame(parts[1]);
+  if (!state.games.length && !getGame(state.preferredGame)) return viewSelect(true);
   return viewHome();
 }
 
+// Startspiel aus dem Link, z. B. ?spiel=romme: öffnet direkt den passenden Zettel.
+// Danach verschwindet der Parameter, damit Neuladen das Spiel nicht noch einmal startet.
+function applyStartGame() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("spiel")) return;
+  const def = getGame(params.get("spiel").toLowerCase());
+  if (def) startDraft(def);
+  history.replaceState(null, "", location.pathname + (def ? "#/setup" : location.hash));
+}
+
+// Zurück-Taste der Android-App: folgt dem Zurück-Pfeil in der Kopfzeile.
+// Liefert false, wenn es keinen gibt (dann schließt sich die App).
+window.spielzettelBack = () => {
+  const back = app.querySelector(".bar a.icon-btn");
+  if (back) go(back.getAttribute("href"));
+  return !!back;
+};
+// Die App ruft das auf, sobald feststeht, ob die Werbe-Einstellungen nötig sind.
+window.spielzettelRefreshHome = () => {
+  if (/^#?\/?$/.test(location.hash)) route();
+};
+
 window.addEventListener("hashchange", route);
+applyStartGame();
 route();
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
+if (!nativeApp && "serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }

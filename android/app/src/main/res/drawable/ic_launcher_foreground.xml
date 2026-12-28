@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zwei Karten wie in icons/icon.svg, verkleinert auf den sichtbaren Bereich des Launcher-Icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="46" android:pivotY="55" android:rotation="-12">
+        <path
+            android:fillColor="#F4F1EA"
+            android:pathData="M34,34h24a4,4 0 0 1 4,4v34a4,4 0 0 1 -4,4h-24a4,4 0 0 1 -4,-4v-34a4,4 0 0 1 4,-4z" />
+    </group>
+    <group android:pivotX="60" android:pivotY="53" android:rotation="8">
+        <path
+            android:fillColor="@color/card_yellow"
+            android:strokeColor="@color/accent"
+            android:strokeWidth="2"
+            android:pathData="M48,31h24a4,4 0 0 1 4,4v36a4,4 0 0 1 -4,4h-24a4,4 0 0 1 -4,-4v-36a4,4 0 0 1 4,-4z" />
+        <path
+            android:strokeColor="@color/accent"
+            android:strokeWidth="3.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M50.5,47.5l4,-3v17M61,47.5a4,4 0 0 1 8,0.5c0,4 -8,8 -8,13.5h8.5" />
+    </group>
+</vector>

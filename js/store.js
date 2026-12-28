@@ -3,7 +3,7 @@
 const KEY = "spielstand.v1";
 
 function empty() {
-  return { games: [], knownPlayers: [] };
+  return { games: [], knownPlayers: [], preferredGame: null };
 }
 
 export function load() {

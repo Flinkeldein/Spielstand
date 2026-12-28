@@ -183,7 +183,7 @@ export const GAMES = {
 };
 
 export function getGame(id) {
-  return GAMES[id];
+  return Object.prototype.hasOwnProperty.call(GAMES, id) ? GAMES[id] : undefined;
 }
 
 export function defaultSettings(def) {
