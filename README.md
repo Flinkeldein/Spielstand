@@ -3,7 +3,7 @@
 Web-App zum Aufschreiben der Punkte bei Kartenspielen – fürs Handy gemacht, funktioniert offline und lässt sich auf dem Homescreen installieren.
 
 ## Ablauf
-1. **Neues Spiel** → Spiel auswählen (aktuell: Skyjo, Rage, Rommé)
+1. **Neues Spiel** → Spiel auswählen (aktuell: Skyjo, Rage, Rommé, Flip 7)
 2. **Spieler hinzufügen** (bekannte Namen werden vorgeschlagen, Reihenfolge änderbar)
 3. **Pro Runde Punkte eintragen** – Tabelle, Summen und Platzierung werden automatisch berechnet
 
@@ -25,6 +25,11 @@ Web-App zum Aufschreiben der Punkte bei Kartenspielen – fürs Handy gemacht, f
 - **Hand-Rommé** (abschaltbar): Legt jemand alle Karten auf einmal ab, zählen die Restkarten der anderen doppelt.
 - Das Spiel endet, sobald jemand ≥ 500 Minuspunkte hat (einstellbar); die niedrigste Summe gewinnt.
 
+## Flip 7
+- Pro Runde je Person die Summe der **Zahlen** und der **Plus**-Karten (+2 bis +10) eintragen, dazu bei Bedarf **×2** und **Flip 7** antippen. Wer eine Zahl doppelt hatte, lässt die Felder leer (0 Punkte).
+- Wertung: Zahlen (mit ×2 verdoppelt) + Plus-Karten + **15** bei Flip 7 (einstellbar).
+- Das Spiel endet, sobald jemand am Ende einer Runde ≥ 200 Punkte hat (einstellbar); die höchste Summe gewinnt. Bei Gleichstand an der Spitze geht es weiter, bis jemand allein vorne liegt.
+
 ## Starten
 Kein Build nötig – einfach statisch ausliefern, z. B.:
 
@@ -37,7 +42,7 @@ und `http://localhost:8000` öffnen. Für GitHub Pages reicht es, den Branch als
 Daten werden lokal im Browser (localStorage) gespeichert.
 
 ## Direkt mit einem Spiel starten
-`index.html?spiel=romme` öffnet sofort den Zettel für Rommé (ebenso `rage`, `skyjo`). Ohne bekanntes Spiel fragt die App beim ersten Start „Was spielt ihr?“ und schlägt das gewählte Spiel danach immer vor.
+`index.html?spiel=romme` öffnet sofort den Zettel für Rommé (ebenso `rage`, `skyjo`, `flip7`). Ohne bekanntes Spiel fragt die App beim ersten Start „Was spielt ihr?“ und schlägt das gewählte Spiel danach immer vor.
 
 ## Android-App
 In `android/` liegt die App „Spielzettel“ für Google Play: Einwilligung, Werbebanner oben, darunter genau diese Web-App. Sie wird bei jedem Build fest eingebaut und läuft offline.

@@ -7,8 +7,10 @@
 //   fields:         Eingaben pro Spieler und Runde, z. B. [{ key: "raw", label: "Punkte", signed: true, min, max }]
 //                   Jedes Feld wird in der Runde als Array round[key] gespeichert (ein Wert pro Spieler).
 //   usesCloser:     es gibt pro Runde eine Person, die die Runde beendet (closerLabel / closerHint für die Anzeige)
+//   closerOptional: Runde darf ohne Nachfrage auch ohne diese Person gespeichert werden
 //   closerScoresZero: wer die Runde beendet, bekommt automatisch 0 Punkte (Eingabe wird ausgeblendet)
 //   roundToggles:   Ja/Nein-Schalter pro Runde (round[key] = true/false); optional nur wenn when(game)
+//   playerToggles:  Ja/Nein-Schalter pro Spieler und Runde (round[key] = Array mit true/false), z. B. [{ key: "double", label: "×2", hint }]
 //   roundInfo(index, game)      -> Zusatzinfo zur Runde, z. B. „10 Karten“
 //   scoreRound(round, game)     -> tatsächliche Punkte pro Spieler für diese Runde
 //   cellNote(round, i, game)    -> kurzer HTML-Hinweis neben den Punkten (z. B. „×2“)
@@ -178,6 +180,60 @@ export const GAMES = {
 
     isFinished(totals, game) {
       return totals.some((t) => t >= game.settings.endScore);
+    },
+  },
+
+  flip7: {
+    id: "flip7",
+    name: "Flip 7",
+    emoji: "7️⃣",
+    description: "Karten aufdecken, ohne eine Zahl doppelt zu bekommen – wer am Ende einer Runde mit 200 Punkten vorne liegt, gewinnt.",
+    minPlayers: 3,
+    maxPlayers: 18, // ab 19 Personen braucht es laut Anleitung ein zweites Kartenspiel
+    lowestWins: false,
+    fields: [
+      { key: "raw", label: "Zahlen", min: 0, max: 63 }, // höchstens 12+11+10+9+8+7+6
+      { key: "plus", label: "Plus", min: 0, max: 30 }, // +2, +4, +6, +8, +10
+    ],
+    settings: [
+      { key: "endScore", label: "Spielende ab Punkten", type: "number", default: 200 },
+      { key: "flipBonus", label: "Bonus für Flip 7", type: "number", default: 15 },
+    ],
+    fieldsHint:
+      "„Zahlen“ = Summe der Zahlenkarten, „Plus“ = Summe der Karten +2 bis +10. „×2“ verdoppelt nur die Zahlen. Wer eine Zahl doppelt hatte, bekommt 0: Felder leer lassen.",
+    playerToggles: [{ key: "double", label: "×2", hint: "×2-Karte: verdoppelt die Zahlenkarten" }],
+    // Die Runde endet sofort bei sieben verschiedenen Zahlen, daher höchstens eine Person pro Runde
+    usesCloser: true,
+    closerOptional: true,
+    closerLabel: "Flip 7",
+    closerHint: "„Flip 7“ = sieben verschiedene Zahlenkarten aufgedeckt (Bonuspunkte).",
+
+    scoreRound(round, game) {
+      return round.raw.map(
+        (v, i) =>
+          num(v) * (round.double?.[i] ? 2 : 1) + num(round.plus?.[i]) + (round.closer === i ? num(game.settings.flipBonus) : 0)
+      );
+    },
+
+    cellNote(round, i) {
+      return round.double?.[i] ? '<sup title="Zahlenkarten verdoppelt">×2</sup>' : "";
+    },
+
+    checkRound(round, game) {
+      for (const [i, p] of game.players.entries()) {
+        const sum = num(round.raw[i]);
+        // Kleinste Summe mit sieben Karten: 0 bis 6, größte mit sechs Karten: 7 bis 12
+        if (round.closer === i && sum < 21) return { error: `${p}: Sieben verschiedene Zahlen ergeben mindestens 21.` };
+        if (round.closer !== i && sum > 57) return { error: `${p}: Mehr als 57 geht nur mit Flip 7. Bitte nur die Zahlenkarten ohne ×2 zusammenzählen.` };
+        if (num(round.plus[i]) % 2) return { error: `${p}: Die Plus-Karten ergeben immer eine gerade Zahl.` };
+      }
+      return {};
+    },
+
+    // Bei Gleichstand an der Spitze spielen alle weiter, bis jemand allein vorne liegt
+    isFinished(totals, game) {
+      const best = Math.max(...totals);
+      return best >= game.settings.endScore && totals.filter((t) => t === best).length === 1;
     },
   },
 };
