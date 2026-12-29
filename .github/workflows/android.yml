@@ -1,0 +1,97 @@
+name: Android
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4.0.0
+        with:
+          packages: platform-tools
+
+      - name: Run unit tests and build debug APK
+        run: ./gradlew testDebugUnitTest assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: spielzettel-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+
+  smoke-test:
+    name: Start release build on emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4.0.0
+        with:
+          packages: platform-tools
+
+      # Wegwerf-Schlüssel und Googles Test-IDs: dieser Build ist nur zum Starten da.
+      - name: Build release APK
+        working-directory: android
+        env:
+          SIGNING_STORE_PASSWORD: smoketest
+          SIGNING_KEY_ALIAS: smoketest
+          SIGNING_KEY_PASSWORD: smoketest
+        run: |
+          keytool -genkeypair -keystore app/keystore.jks -storepass smoketest -keypass smoketest -alias smoketest -keyalg RSA -dname CN=smoketest
+          ./gradlew assembleRelease -PadmobAppId=ca-app-pub-3940256099942544~3347511713 -PadmobBannerId=ca-app-pub-3940256099942544/6300978111
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          script: ./android/smoke-test.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test
+          path: android/smoke
+          retention-days: 3

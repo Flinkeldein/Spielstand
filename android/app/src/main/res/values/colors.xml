@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gleiche Farben wie in css/style.css -->
+    <color name="background">#F4F1EA</color>
+    <color name="accent">#1F6F5C</color>
+    <color name="card_yellow">#FFD166</color>
+    <!-- Android 8 und 9 haben unter der Navigationsleiste keinen automatischen Kontrast. -->
+    <color name="system_navigation_bar">#801B1B1B</color>
+</resources>

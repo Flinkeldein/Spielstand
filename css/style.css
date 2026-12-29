@@ -278,3 +278,5 @@ table.scores { width: 100%; border-collapse: collapse; font-variant-numeric: tab
 @media (max-width: 380px) {
   .entry.multi input.score { width: 44px; }
 }
+
+.link-btn { display: block; margin: 24px auto 0; padding: 12px; border: none; background: none; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }

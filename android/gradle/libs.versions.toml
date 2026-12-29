@@ -1,0 +1,22 @@
+[versions]
+agp = "9.3.0"
+coreKtx = "1.19.0"
+activity = "1.13.0"
+webkit = "1.18.0"
+installReferrer = "2.2"
+googleMobileAds = "25.4.0"
+googleUmp = "4.0.0"
+junit = "4.13.2"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+install-referrer = { group = "com.android.installreferrer", name = "installreferrer", version.ref = "installReferrer" }
+play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "googleMobileAds" }
+google-ump-consent = { group = "com.google.android.ump", name = "user-messaging-platform", version.ref = "googleUmp" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+[plugins]
+# Kein kotlin-android-Plugin: AGP 9 kompiliert Kotlin selbst (Built-in Kotlin).
+android-application = { id = "com.android.application", version.ref = "agp" }

@@ -36,5 +36,25 @@ und `http://localhost:8000` öffnen. Für GitHub Pages reicht es, den Branch als
 
 Daten werden lokal im Browser (localStorage) gespeichert.
 
+## Direkt mit einem Spiel starten
+`index.html?spiel=romme` öffnet sofort den Zettel für Rommé (ebenso `rage`, `skyjo`). Ohne bekanntes Spiel fragt die App beim ersten Start „Was spielt ihr?“ und schlägt das gewählte Spiel danach immer vor.
+
+## Android-App
+In `android/` liegt die App „Spielzettel“ für Google Play: Einwilligung, Werbebanner oben, darunter genau diese Web-App. Sie wird bei jedem Build fest eingebaut und läuft offline.
+
+```sh
+cd android
+./gradlew assembleDebug    # Test-App mit Googles Test-Werbung
+./gradlew bundleRelease -PadmobAppId=ca-app-pub-…~… -PadmobBannerId=ca-app-pub-…/…
+```
+
+**Ein Store-Eintrag pro Spiel:** In der Play Console je Spiel einen benutzerdefinierten Store-Eintrag mit dem Parameter `romme`, `rage` usw. anlegen und so verlinken:
+
+```
+https://play.google.com/store/apps/details?id=de.flinkeldein.spielzettel&listing=romme&referrer=spiel%3Dromme
+```
+
+`listing` wählt den Store-Eintrag, `referrer` verrät der App nach der Installation das Spiel. Wer den Eintrag über die Play-Suche findet, bringt keinen `referrer` mit und bekommt die Frage „Was spielt ihr?“.
+
 ## Weitere Spiele hinzufügen
 Neue Spiele werden in `js/games.js` im Objekt `GAMES` registriert (Name, Spielerzahl, Einstellungen, Eingabefelder pro Runde `fields`, `scoreRound`, `isFinished`). Die Kommentare oben in der Datei beschreiben alle Optionen.
