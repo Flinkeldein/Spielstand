@@ -361,6 +361,7 @@ function viewRound(id, which) {
   const fields = def.fields || [{ key: "raw", label: "Punkte", signed: true }];
   const multi = fields.length > 1;
   const toggles = (def.roundToggles || []).filter((t) => !t.when || t.when(game));
+  const playerToggles = def.playerToggles || [];
   const isNew = which === "new";
   const index = isNew ? game.rounds.length : Number(which);
   const existing = isNew ? null : game.rounds[index];
@@ -372,6 +373,7 @@ function viewRound(id, which) {
     work[f.key] = game.players.map((_, i) => (existing && existing[f.key] ? String(existing[f.key][i] ?? "") : ""));
   }
   for (const t of toggles) work[t.key] = existing ? !!existing[t.key] : false;
+  for (const t of playerToggles) work[t.key] = game.players.map((_, i) => !!existing?.[t.key]?.[i]);
 
   const before = totals(game);
   if (existing) {
@@ -410,6 +412,12 @@ function viewRound(id, which) {
               </span>`
               )
               .join("")}
+            ${playerToggles
+              .map(
+                (t) =>
+                  `<button type="button" class="closer-btn ${work[t.key][i] ? "on" : ""}" data-ptoggle="${i}-${t.key}" aria-pressed="${work[t.key][i]}" title="${esc(t.hint || "")}">${esc(t.label)}</button>`
+              )
+              .join("")}
             ${
               def.usesCloser
                 ? `<button type="button" class="closer-btn ${work.closer === i ? "on" : ""}" data-closer="${i}" title="${esc(def.closerHint || "")}">${esc(def.closerLabel || "Beendet")}</button>`
@@ -439,6 +447,7 @@ function viewRound(id, which) {
     const round = { closer: work.closer };
     for (const f of fields) round[f.key] = work[f.key].map(parse);
     for (const t of toggles) round[t.key] = work[t.key];
+    for (const t of playerToggles) round[t.key] = work[t.key].slice();
     return round;
   };
 
@@ -498,6 +507,15 @@ function viewRound(id, which) {
       refresh();
     };
   });
+  app.querySelectorAll("[data-ptoggle]").forEach((b) => {
+    b.onclick = () => {
+      const [i, key] = b.dataset.ptoggle.split("-");
+      work[key][+i] = !work[key][+i];
+      b.classList.toggle("on", work[key][+i]);
+      b.setAttribute("aria-pressed", work[key][+i]);
+      refresh();
+    };
+  });
   app.querySelectorAll("[data-toggle]").forEach((inp) => {
     inp.onchange = () => {
       work[inp.dataset.toggle] = inp.checked;
@@ -520,7 +538,7 @@ function viewRound(id, which) {
     }
     const allEmpty = fields.every((f) => work[f.key].every((v, i) => v === "" || v === "-" || (def.closerScoresZero && i === work.closer)));
     if (allEmpty && !confirm("Alle Felder sind leer. Trotzdem mit 0 Punkten speichern?")) return;
-    if (def.usesCloser && work.closer == null && !confirm(`Niemand als „${def.closerLabel || "Beendet"}“ markiert. Trotzdem speichern?`)) return;
+    if (def.usesCloser && !def.closerOptional && work.closer == null && !confirm(`Niemand als „${def.closerLabel || "Beendet"}“ markiert. Trotzdem speichern?`)) return;
     const check = def.checkRound ? def.checkRound(round, game, index) : {};
     if (check.error) return alert(check.error);
     if (check.warn && !confirm(check.warn)) return;
